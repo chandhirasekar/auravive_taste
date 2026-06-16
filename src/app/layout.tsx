@@ -14,8 +14,13 @@ const outfit = Outfit({
 
 export const metadata: Metadata = {
   title: "Auravive | Taste the Goodness of Nature",
-  description: "Pure, natural, power-packed health products and organic superfoods. Boost your immunity, digestions, and energy levels naturally with Auravive ABC Malt, Moringa, and Curry Leaves Mix.",
+  description: "Pure, natural, power-packed health products and organic superfoods. Boost your immunity, digestive health, and energy levels naturally with Auravive ABC Malt, Premium Moringa Powder, and Curry Leaves Mix.",
   keywords: ["Auravive", "Natural Health", "Superfoods", "Organic Supplements", "ABC Malt", "Moringa Powder", "Curry Leaves Mix"],
+  icons: {
+    icon: "/icon.jpg",
+    shortcut: "/icon.jpg",
+    apple: "/icon.jpg",
+  },
 };
 
 export default function RootLayout({
