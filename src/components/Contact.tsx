@@ -11,33 +11,55 @@ export default function Contact() {
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitStatus, setSubmitStatus] = useState<"idle" | "success" | "error">("idle");
+  const [errorMessage, setErrorMessage] = useState("");
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.name || !formData.email || !formData.message) {
+      setErrorMessage("Please fill in all required fields marked with an asterisk (*).");
       setSubmitStatus("error");
       return;
     }
 
     setIsSubmitting(true);
     setSubmitStatus("idle");
+    setErrorMessage("");
 
-    // Simulate API request
-    setTimeout(() => {
-      setIsSubmitting(false);
-      setSubmitStatus("success");
-      setFormData({
-        name: "",
-        email: "",
-        subject: "",
-        message: "",
+    try {
+      const response = await fetch("/api/contact", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(formData),
       });
-    }, 1500);
+
+      const data = await response.json();
+
+      if (response.ok && data.success) {
+        setSubmitStatus("success");
+        setFormData({
+          name: "",
+          email: "",
+          subject: "",
+          message: "",
+        });
+      } else {
+        setErrorMessage(data.error || "Something went wrong. Please try again later.");
+        setSubmitStatus("error");
+      }
+    } catch (error) {
+      console.error("Error submitting contact form:", error);
+      setErrorMessage("Failed to send message. Please check your internet connection and try again.");
+      setSubmitStatus("error");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -97,7 +119,7 @@ export default function Contact() {
               </div>
               <div>
                 <h4 className="font-bold text-gray-800 mb-1">Email Support</h4>
-                <p className="text-sm text-green-700 font-semibold mb-1">hello@auravive.in</p>
+                <p className="text-sm text-green-700 font-semibold mb-1">hello@auravive.website</p>
                 <p className="text-xs text-gray-500">We usually reply within 24 business hours.</p>
               </div>
             </div>
@@ -201,7 +223,7 @@ export default function Contact() {
                 )}
                 {submitStatus === "error" && (
                   <div className="p-4 bg-red-50 border border-red-200 rounded-xl text-red-800 text-sm font-semibold flex items-center gap-2">
-                    <span className="text-lg">⚠️</span> Please fill in all required fields marked with an asterisk (*).
+                    <span className="text-lg">⚠️</span> {errorMessage || "Please fill in all required fields marked with an asterisk (*)."}
                   </div>
                 )}
 
